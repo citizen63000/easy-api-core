@@ -11,7 +11,7 @@ trait FormFieldSerializerConfigurationSetterTrait
      */
     protected static function getAuthorizedBlockPrefixes(): array
     {
-        return ['text', 'textarea', 'number', 'integer', 'hidden', 'date', 'datetime', 'choice', 'checkbox', 'password', 'collection', 'entity', 'file'];
+        return ['text', 'textarea', 'number', 'integer', 'hidden', 'date', 'datetime', 'time', 'choice', 'checkbox', 'password', 'collection', 'entity', 'file'];
     }
 
     protected function setFieldConfiguration(FormConfigBuilderInterface $config, string $blockPrefix, SerializedFormField $field): SerializedFormField
@@ -79,6 +79,15 @@ trait FormFieldSerializerConfigurationSetterTrait
         $field->setType('string');
         $field->setFormat('date-time');
         $field->setWidget('datepicker');
+
+        return $field;
+    }
+
+    protected function setTimeFieldConfiguration(FormConfigBuilderInterface $config, SerializedFormField $field): SerializedFormField
+    {
+        $field->setType('string');
+        $field->setFormat('time');
+        $field->setWidget('time');
 
         return $field;
     }
