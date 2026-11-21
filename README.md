@@ -2,6 +2,8 @@
 
 A Symfony bundle providing core utilities for REST API development. This bundle offers tools for entity configuration, form serialization, command abstractions, and various utilities to accelerate API development.
 
+> Source code lives in `Framework/`, mapped to the `EasyApiCore\` namespace (PSR-4: `"EasyApiCore\\": "Framework/"`), so `EasyApiCore\Util\ApiProblem` = `Framework/Util/ApiProblem.php`.
+
 ## Installation in a third-party project
 
 ### 1. Installation via Composer
@@ -9,6 +11,8 @@ A Symfony bundle providing core utilities for REST API development. This bundle 
 ```bash
 composer require citizen63000/easy-api-core
 ```
+
+Requires PHP >= 8.3, Doctrine ORM 2.7+/3.x (via doctrine-bundle), Symfony 6.4/7.x/8.0 components (console, form, serializer, validator), plus `nelmio/api-doc-bundle`, `ramsey/uuid-doctrine`, `fakerphp/faker` and `psr/cache`.
 
 ### 2. Bundle Configuration
 
@@ -25,18 +29,20 @@ return [
 
 ### 3. Configuration
 
-Create the file `config/packages/easy_api_core.yaml`:
+The configuration file `config/packages/easy_api_core.yaml` is optional. The configuration tree currently only defines an `inheritance` section (used by code generators; empty by default), and the extension exposes the resolved values as container parameters under the `easy_api_maker.*` prefix:
 
 ```yaml
 easy_api_core:
-    user_class: 'App\Entity\User'    # Your user entity class
+    inheritance: []    # inheritance map used by generators (empty by default)
 ```
+
+Note: the `user_class` parameter (`easy_api.user_class`) belongs to the companion **easy-api-bundle** (`easy_api:` config key), not to this bundle.
 
 ## Features
 
 ### Entity Configuration
 
-Load and introspect entity metadata from Doctrine annotations/attributes or database schema:
+Load and introspect entity metadata from Doctrine attributes or the database schema into `Model\EntityConfiguration` / `Model\EntityField` objects:
 
 ```php
 use EasyApiCore\Util\Entity\EntityConfigLoader;
@@ -46,19 +52,41 @@ $config = EntityConfigLoader::createEntityConfigFromEntityFullName(App\Entity\Pr
 
 // From database table
 $config = EntityConfigLoader::createEntityConfigFromDatabase($entityManager, 'Product', 'products');
+
+// Other entry points
+$config = EntityConfigLoader::findAndCreateFromEntityName('Product');
+$config = EntityConfigLoader::createEntityConfigFromAnnotations($filepath, App\Entity\Product::class);
+$shortType = EntityConfigLoader::getShortEntityType(App\Entity\Product::class);
+```
+
+For raw schema introspection (columns, indexes, relations of a table):
+
+```php
+use EasyApiCore\Util\Entity\DatabaseConfigurationLoader;
+
+$loader = new DatabaseConfigurationLoader($entityManager);
+$columns   = $loader->load('products', 'public'); // loadColumns / loadIndexes / loadRelations
 ```
 
 ### Form Serialization
 
-Serialize Symfony forms for frontend consumption (useful for dynamic form generation):
+Serialize Symfony forms for frontend consumption (useful for dynamic form generation, e.g. the `describe_form` endpoint). `FormSerializer` also implements Nelmio ApiDoc's `ModelRegistry`-compatible `supports(Model)`:
 
 ```php
 use EasyApiCore\Util\Forms\FormSerializer;
 
 $serializer = new FormSerializer($formFactory, $router, $doctrine);
 $form = $formFactory->create(ProductType::class);
-$serializedForm = $serializer->normalize($form);
+$serializedForm = $serializer->normalize($form); // SerializedForm
 ```
+
+The result is a `Util\Forms\SerializedForm` (name, route, parentType, inCollection, fields) whose fields are `Util\Forms\SerializedFormField` objects exposing: name, label, placeholder, key, type, format, required, conditions, validationGroups, conditionedFields, sub-form (`form`), parent form, `values` (choices for choice/entity fields), widget, defaultValue, group, attr, discriminator, dynamicChoices, referential flag.
+
+This is also what **easy-api-tests** uses to auto-generate the default `DataSent/*.json` files at first run (each field gets a default value according to its serialized type).
+
+### Abstract Form Type
+
+`EasyApiCore\Form\Type\AbstractApiType` is the base class for API form types: static `$dataClass`, static `$groupsConditions` for conditional validation groups (`'name.blank' => ['refType.code in' => ['type_1', 'type_2']]`), with `getGroupsConditions()`, `getGroupConditions($group)`, `getConditionalFields()`, `getValidationGroups($entity)`, `configureOptions()` and `getBlockPrefix()`.
 
 ### Abstract Command
 
@@ -81,9 +109,11 @@ class MyCommand extends AbstractCommand
 }
 ```
 
+`AbstractCommand` (constructor `__construct(?string $name = null, ?ContainerInterface $container = null)`) provides `writeLog()`, `get($id)`, `getContainer()`, `getDoctrine()`, `getParameter($name)`.
+
 ### Core Utilities Trait
 
-Provides shortcuts for common operations in controllers or services:
+Provides shortcuts for common operations in controllers or services (requires the using class to implement `getDoctrine()` and `getContainer()`):
 
 ```php
 use EasyApiCore\Util\CoreUtilsTrait;
@@ -99,6 +129,8 @@ class MyService
 }
 ```
 
+Methods: `getEntityManager()`, `getRepository()`, `persistAndFlush()`, `removeAndFlush()`, `getUserClassname()`, `getCache()`.
+
 ### String Utilities
 
 Case conversion and pluralization helpers:
@@ -108,12 +140,27 @@ use EasyApiCore\Util\String\CaseConverter;
 use EasyApiCore\Util\String\Inflector;
 
 // Case conversion
-$camelCase = CaseConverter::convertSnakeCaseToCamelCase('my_variable'); // myVariable
-$snakeCase = CaseConverter::convertCamelCaseToSnakeCase('myVariable');  // my_variable
+$camelCase = CaseConverter::convertSnakeCaseToCamelCase('my_variable');   // myVariable
+$snakeCase = CaseConverter::convertCamelCaseToSnakeCase('myVariable');    // my_variable
+// also: convertSnakeCaseToPascalCase, convertSpinalCaseToPascalCase,
+// convertDelimitedTextToPascalCase, convertToSpinalCase, convertPascalCaseToSpinalCase, convertToSnakeCase
 
 // Pluralization
-$plural = Inflector::pluralize('product');  // products
+$plural = Inflector::pluralize('product');    // products
 $singular = Inflector::singularize('products'); // product
+```
+
+### File Utilities
+
+```php
+use EasyApiCore\Util\File\MimeUtil;
+use EasyApiCore\Util\File\DirectoryManipulator;
+
+$extensions = MimeUtil::mimeToExtensions('image/png');   // ['png', ...]
+$extensions = MimeUtil::getMimesExtentions(['image/png']);
+
+DirectoryManipulator::createDirectoriesOfPath('/path/to/dir', 0750);
+DirectoryManipulator::deleteDirectory('/path/to/dir');
 ```
 
 ### API Problem Responses
@@ -125,22 +172,31 @@ use EasyApiCore\Util\ApiProblem;
 use Symfony\Component\HttpFoundation\Response;
 
 $error = new ApiProblem(Response::HTTP_NOT_FOUND, 'Product not found');
+$error->set('extra', 'data');            // optional extra data
+$array = $error->toArray();              // ['errors' => [...], 'extra' => 'data']
+$status = $error->getStatusCode();
 ```
+
+Constructor: `__construct(int $statusCode, string|array $errors, bool $prefix = true)` — error messages are normalized (prefixed) unless `$prefix` is false.
 
 ## Available Components
 
 | Component | Description |
 |-----------|-------------|
-| `AbstractCommand` | Base console command with Doctrine access |
-| `CoreUtilsTrait` | Common utilities for services/controllers |
-| `EntityConfigLoader` | Entity metadata introspection |
-| `DatabaseConfigurationLoader` | Database schema introspection |
-| `FormSerializer` | Symfony form serialization |
-| `CaseConverter` | String case conversion utilities |
-| `Inflector` | Word pluralization/singularization |
-| `ApiProblem` | Standardized API error responses |
-| `MimeUtil` | MIME type utilities |
-| `DirectoryManipulator` | Directory operations |
+| `Command\AbstractCommand` | Base console command with Doctrine/container access (`writeLog`, `getRepository`-style helpers) |
+| `Form\Type\AbstractApiType` | Base form type with conditional validation groups (`$groupsConditions`) |
+| `Model\EntityConfiguration` / `Model\EntityField` | Entity metadata models |
+| `Util\CoreUtilsTrait` | Common utilities for services/controllers (`persistAndFlush`, `getRepository`, `getCache`, ...) |
+| `Util\Entity\EntityConfigLoader` | Entity metadata introspection from class, annotations or database |
+| `Util\Entity\DatabaseConfigurationLoader` | Database schema introspection (columns, indexes, relations) |
+| `Util\Forms\FormSerializer` | Symfony form serialization into `SerializedForm` (also used by easy-api-tests to generate test data) |
+| `Util\Forms\SerializedForm` / `SerializedFormField` | Serialized form/field models for frontend consumption |
+| `Util\Forms\FormFieldSerializerConfigurationSetterTrait` | Per-type serialized field configuration (text, textarea, number, integer, hidden, date, datetime, time, choice, checkbox, password, collection, entity, file) |
+| `Util\String\CaseConverter` | String case conversion utilities (snake/camel/Pascal/spinal) |
+| `Util\String\Inflector` | Word pluralization/singularization |
+| `Util\ApiProblem` | Standardized API error responses (RFC 7807 style) |
+| `Util\File\MimeUtil` | MIME type utilities |
+| `Util\File\DirectoryManipulator` | Directory operations |
 
 ## Local Development with Docker
 
@@ -173,7 +229,7 @@ $error = new ApiProblem(Response::HTTP_NOT_FOUND, 'Product not found');
 docker compose exec app vendor/bin/php-cs-fixer fix --dry-run --diff
 ```
 
-#### Check code style
+#### Fix code style
 ```bash
 docker compose exec app composer clean-code
 ```
@@ -191,15 +247,15 @@ easy-api-core/
 ├── DependencyInjection/         # Symfony configuration
 │   ├── EasyApiCoreExtension.php
 │   └── Configuration.php
-├── Framework/                   # Source code
+├── Framework/                   # Source code (PSR-4 root for EasyApiCore\)
 │   ├── Command/                 # Console commands
 │   │   └── AbstractCommand.php
-│   ├── Model/                   # Data models
-│   │   ├── EntityConfiguration.php
-│   │   └── EntityField.php
 │   ├── Form/                    # Form types
 │   │   └── Type/
 │   │       └── AbstractApiType.php
+│   ├── Model/                   # Data models
+│   │   ├── EntityConfiguration.php
+│   │   └── EntityField.php
 │   └── Util/                    # Utilities
 │       ├── CoreUtilsTrait.php
 │       ├── ApiProblem.php
