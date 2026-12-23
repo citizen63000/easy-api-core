@@ -244,6 +244,9 @@ class MimeUtil
         $extensions = [];
         foreach ($mimes as $mime) {
             $mimeExtensions = static::mimeToExtensions($mime);
+            if (null === $mimeExtensions) {
+                continue;
+            }
             foreach ($mimeExtensions as $extension) {
                 if (!\in_array($extension, $extensions, true)) {
                     $extensions[] = $extension;

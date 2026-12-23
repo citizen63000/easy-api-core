@@ -2,7 +2,7 @@
 
 namespace EasyApiCore\Model;
 
-use EasyApiCore\Util\StringUtils\Inflector;
+use EasyApiCore\Util\String\Inflector;
 use Faker\Factory as FakerFactory;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
@@ -521,7 +521,7 @@ class EntityField
     public function getUseForClass(): ?string
     {
         $conversion = [
-            'ArrayCollection' => '\Doctrine\Common\Collections\ArrayCollection',
+            'Collection' => '\Doctrine\Common\Collections\ArrayCollection',
         ];
 
         return $conversion[$this->getTypeForClass()] ?? null;

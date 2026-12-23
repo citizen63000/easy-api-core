@@ -22,7 +22,7 @@ trait FormFieldSerializerConfigurationSetterTrait
             return $this->$method($config, $field);
         }
 
-        if (null === $field->getType()) {
+        if (null === $field->getType() || '' === $field->getType()) {
             $field->setType($blockPrefix);
         }
 

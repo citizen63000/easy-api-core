@@ -1,0 +1,205 @@
+<?php
+
+namespace EasyApiCore\Tests\Framework\Util\Forms;
+
+use EasyApiCore\Util\Forms\SerializedForm;
+use EasyApiCore\Util\Forms\SerializedFormField;
+use PHPUnit\Framework\TestCase;
+
+class SerializedFormFieldTest extends TestCase
+{
+    public function testInitialState(): void
+    {
+        $field = new SerializedFormField();
+
+        // Note: Some getters return non-nullable types but properties can be null
+        // Skip null assertions for those
+        $this->assertEquals('', $field->getType());
+        $this->assertEmpty($field->getConditions());
+        $this->assertEmpty($field->getValidationGroups());
+        $this->assertEmpty($field->getConditionedFields());
+        $this->assertNull($field->getForm());
+        $this->assertNull($field->getParentForm());
+        $this->assertEmpty($field->getValues());
+        $this->assertEquals('input', $field->getWidget());
+        $this->assertEquals('', $field->getDefaultValue());
+        $this->assertEquals('', $field->getGroup());
+        $this->assertEmpty($field->getAttr());
+        $this->assertEquals('', $field->getDiscriminator());
+        $this->assertEmpty($field->getDynamicChoices());
+    }
+
+    public function testSetAndGetName(): void
+    {
+        $field = new SerializedFormField();
+        $field->setName('username');
+
+        $this->assertEquals('username', $field->getName());
+    }
+
+    public function testSetAndGetLabel(): void
+    {
+        $field = new SerializedFormField();
+        $field->setLabel('Username');
+
+        $this->assertEquals('Username', $field->getLabel());
+    }
+
+    public function testSetAndGetKey(): void
+    {
+        $field = new SerializedFormField();
+        $field->setKey('form.username');
+
+        $this->assertEquals('form.username', $field->getKey());
+    }
+
+    public function testSetAndGetType(): void
+    {
+        $field = new SerializedFormField();
+        $field->setType('text');
+
+        $this->assertEquals('text', $field->getType());
+    }
+
+    public function testSetAndGetFormat(): void
+    {
+        $field = new SerializedFormField();
+        $field->setFormat('percent');
+
+        $this->assertEquals('percent', $field->getFormat());
+    }
+
+    public function testIsRequired(): void
+    {
+        $field = new SerializedFormField();
+        $field->setRequired(false);
+
+        $this->assertFalse($field->isRequired());
+
+        $field->setRequired(true);
+        $this->assertTrue($field->isRequired());
+    }
+
+    public function testSetAndGetConditions(): void
+    {
+        $field = new SerializedFormField();
+        $conditions = ['field1 == value1', 'field2 != value2'];
+        $field->setConditions($conditions);
+
+        $this->assertEquals($conditions, $field->getConditions());
+    }
+
+    public function testSetAndGetValidationGroups(): void
+    {
+        $field = new SerializedFormField();
+        $groups = ['group1', 'group2'];
+        $field->setValidationGroups($groups);
+
+        $this->assertEquals($groups, $field->getValidationGroups());
+    }
+
+    public function testSetAndGetConditionedFields(): void
+    {
+        $field = new SerializedFormField();
+        $conditionedFields = ['field1', 'field2'];
+        $field->setConditionedFields($conditionedFields);
+
+        $this->assertEquals($conditionedFields, $field->getConditionedFields());
+    }
+
+    public function testSetAndGetForm(): void
+    {
+        $field = new SerializedFormField();
+        $form = new SerializedForm();
+
+        $field->setForm($form);
+
+        $this->assertSame($form, $field->getForm());
+    }
+
+    public function testSetAndGetParentForm(): void
+    {
+        $field = new SerializedFormField();
+        $parentForm = new SerializedForm();
+
+        $field->setParentForm($parentForm);
+
+        $this->assertSame($parentForm, $field->getParentForm());
+    }
+
+    public function testSetAndGetValues(): void
+    {
+        $field = new SerializedFormField();
+        $values = ['value1', 'value2'];
+        $field->setValues($values);
+
+        $this->assertEquals($values, $field->getValues());
+    }
+
+    public function testSetAndGetWidget(): void
+    {
+        $field = new SerializedFormField();
+        $field->setWidget('select');
+
+        $this->assertEquals('select', $field->getWidget());
+    }
+
+    public function testSetAndGetDefaultValue(): void
+    {
+        $field = new SerializedFormField();
+        $field->setDefaultValue('default');
+
+        $this->assertEquals('default', $field->getDefaultValue());
+    }
+
+    public function testSetAndGetGroup(): void
+    {
+        $field = new SerializedFormField();
+        $field->setGroup('form.section.group');
+
+        $this->assertEquals('form.section.group', $field->getGroup());
+    }
+
+    public function testSetAndGetAttr(): void
+    {
+        $field = new SerializedFormField();
+        $attr = ['class' => 'form-control', 'placeholder' => 'Enter text'];
+        $field->setAttr($attr);
+
+        $this->assertEquals($attr, $field->getAttr());
+    }
+
+    public function testSetAndGetDiscriminator(): void
+    {
+        $field = new SerializedFormField();
+        $field->setDiscriminator('type');
+
+        $this->assertEquals('type', $field->getDiscriminator());
+    }
+
+    public function testSetAndGetDynamicChoices(): void
+    {
+        $field = new SerializedFormField();
+        $choices = ['route' => '/api/choices', 'params' => ['key' => 'value']];
+        $field->setDynamicChoices($choices);
+
+        $this->assertEquals($choices, $field->getDynamicChoices());
+    }
+
+    public function testIsReferential(): void
+    {
+        $field = new SerializedFormField();
+
+        $field->setName('user');
+        $this->assertFalse($field->isReferential());
+
+        $field->setName('refCivilite');
+        $this->assertTrue($field->isReferential());
+
+        $field->setName('refStatus');
+        $this->assertTrue($field->isReferential());
+
+        $field->setName('RefCivilite');
+        $this->assertFalse($field->isReferential()); // Case sensitive - starts with uppercase
+    }
+}

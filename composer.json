@@ -22,7 +22,10 @@
     "symfony/validator": "^6.4|^7.0|^8.0"
   },
   "require-dev": {
-    "friendsofphp/php-cs-fixer": "@stable"
+    "friendsofphp/php-cs-fixer": "@stable",
+    "phpunit/phpunit": "^9.5|^10.0",
+    "symfony/test-pack": "^1.1",
+    "symfony/framework-bundle": "^6.4|^7.0|^8.0"
   },
   "config": {
     "discard-changes": true,
@@ -36,10 +39,22 @@
   },
   "autoload": {
     "psr-4": {
-      "EasyApiCore\\": "Framework/"
+      "EasyApiCore\\": "Framework/",
+      "EasyApiCore\\DependencyInjection\\": "DependencyInjection/"
+    },
+    "classmap": [
+      "EasyApiCore.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "EasyApiCore\\Tests\\": "tests/"
     }
   },
   "scripts": {
-    "clean-code": "PHP_CS_FIXER_IGNORE_ENV=1 php vendor/friendsofphp/php-cs-fixer/php-cs-fixer fix . --config=.php-cs --path-mode=intersection --verbose"
+    "clean-code": "PHP_CS_FIXER_IGNORE_ENV=1 php vendor/friendsofphp/php-cs-fixer/php-cs-fixer fix . --config=.php-cs --path-mode=intersection --verbose",
+    "test": "php vendor/bin/phpunit --configuration phpunit.xml.dist",
+    "test:coverage": "php vendor/bin/phpunit --configuration phpunit.xml.dist --coverage-text",
+    "test:coverage-html": "php vendor/bin/phpunit --configuration phpunit.xml.dist --coverage-html coverage"
   }
 }
