@@ -17,6 +17,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Form\ResolvedFormTypeInterface;
 use Symfony\Component\Routing\Router;
+use Symfony\Component\TypeInfo\Type;
+use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -87,24 +89,21 @@ class FormSerializerTest extends TestCase
 
     public function testSupportsWithFormTypeInterface(): void
     {
-        $propertyType = new \Symfony\Component\PropertyInfo\Type(
-            \Symfony\Component\PropertyInfo\Type::BUILTIN_TYPE_OBJECT,
-            false,
-            TextType::class
-        );
-        $model = new Model($propertyType);
+        $model = new Model(new ObjectType(TextType::class));
 
         $this->assertTrue($this->serializer->supports($model));
     }
 
     public function testSupportsWithNonFormType(): void
     {
-        $propertyType = new \Symfony\Component\PropertyInfo\Type(
-            \Symfony\Component\PropertyInfo\Type::BUILTIN_TYPE_OBJECT,
-            false,
-            \stdClass::class
-        );
-        $model = new Model($propertyType);
+        $model = new Model(new ObjectType(\stdClass::class));
+
+        $this->assertFalse($this->serializer->supports($model));
+    }
+
+    public function testSupportsWithNonObjectType(): void
+    {
+        $model = new Model(Type::string());
 
         $this->assertFalse($this->serializer->supports($model));
     }

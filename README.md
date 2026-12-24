@@ -280,6 +280,8 @@ easy-api-core/
 
 - PHP >= 8.3
 - Symfony 6.4, 7.x, 8.0
+- Symfony TypeInfo 7.4 / 8.0
+- NelmioApiDocBundle 5.14+
 - Doctrine ORM 2.7+ / 3.x
 
 ## Support

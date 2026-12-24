@@ -4,7 +4,9 @@ namespace EasyApiCore\Tests\Framework\Util\Forms;
 
 use EasyApiCore\Util\Forms\SerializedForm;
 use EasyApiCore\Util\Forms\SerializedFormField;
+use OpenApi\Attributes\Property;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedFormFieldTest extends TestCase
 {
@@ -27,6 +29,48 @@ class SerializedFormFieldTest extends TestCase
         $this->assertEmpty($field->getAttr());
         $this->assertEquals('', $field->getDiscriminator());
         $this->assertEmpty($field->getDynamicChoices());
+    }
+
+    public function testGroupsAttributes(): void
+    {
+        $expectedGroups = [
+            'name' => ['public'],
+            'label' => ['public'],
+            'placeholder' => ['public'],
+            'key' => ['public'],
+            'type' => ['public'],
+            'format' => ['public'],
+            'required' => ['public'],
+            'conditions' => ['public'],
+            'validationGroups' => ['private'],
+            'conditionedFields' => ['public'],
+            'form' => ['public'],
+            'parentForm' => ['private'],
+            'values' => ['public'],
+            'widget' => ['public'],
+            'defaultValue' => ['public'],
+            'group' => ['public'],
+            'attr' => ['public'],
+            'discriminator' => ['public'],
+            'dynamicChoices' => ['public'],
+        ];
+
+        foreach ($expectedGroups as $propertyName => $groups) {
+            $property = new \ReflectionProperty(SerializedFormField::class, $propertyName);
+            $attributes = $property->getAttributes(Groups::class);
+
+            $this->assertCount(1, $attributes, $propertyName);
+            $this->assertSame($groups, $attributes[0]->getArguments()[0], $propertyName);
+        }
+    }
+
+    public function testDefaultValueHasOpenApiPropertyAttribute(): void
+    {
+        $property = new \ReflectionProperty(SerializedFormField::class, 'defaultValue');
+        $attributes = $property->getAttributes(Property::class);
+
+        $this->assertCount(1, $attributes);
+        $this->assertSame('string', $attributes[0]->getArguments()['type']);
     }
 
     public function testSetAndGetName(): void

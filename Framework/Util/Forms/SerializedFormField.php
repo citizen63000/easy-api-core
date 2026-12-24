@@ -2,142 +2,120 @@
 
 namespace EasyApiCore\Util\Forms;
 
-use OpenApi\Annotations as OA;
-use Symfony\Component\Serializer\Annotation\Groups;
+use OpenApi\Attributes as OA;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedFormField
 {
-    /**
-     * @Groups({"public"})
-     */
+    #[Groups(['public'])]
     protected ?string $name = null;
 
-    /**
-     * @Groups({"public"})
-     */
+    #[Groups(['public'])]
     protected ?string $label = null;
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $placeholder;
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $key;
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $type = '';
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $format;
 
     /**
      * @var bool
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $required;
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $conditions = [];
 
     /**
      * @var string[]
-     *
-     * @Groups({"private"})
      */
+    #[Groups(['private'])]
     protected $validationGroups = [];
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $conditionedFields = [];
 
     /**
      * EmbeddedForm.
      *
      * @var SerializedForm
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $form;
 
     /**
      * @var SerializedForm
-     *
-     * @Groups({"private"})
      */
+    #[Groups(['private'])]
     protected $parentForm;
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $values = [];
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $widget = 'input';
 
     /**
      * @var mixed|null
-     *
-     * @OA\Property(type="string")
-     *
-     * @Groups({"public"})
      */
+    #[OA\Property(type: 'string')]
+    #[Groups(['public'])]
     protected $defaultValue = '';
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $group = '';
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $attr = [];
 
     /**
      * @var string
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected $discriminator = '';
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     private $dynamicChoices = [];
 
     public function getName(): string

@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormTypeInterface;
 use Symfony\Component\Form\ResolvedFormTypeInterface;
 use Symfony\Component\Routing\Router;
+use Symfony\Component\TypeInfo\Type\ObjectType;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class FormSerializer
@@ -67,7 +68,9 @@ class FormSerializer
 
     public function supports(Model $model): bool
     {
-        return is_a($model->getType()->getClassName(), FormTypeInterface::class, true);
+        $type = $model->getTypeInfo();
+
+        return $type instanceof ObjectType && is_a($type->getClassName(), FormTypeInterface::class, true);
     }
 
     protected static function getSerializedFormInstance(): SerializedForm

@@ -2,33 +2,26 @@
 
 namespace EasyApiCore\Util\Forms;
 
-use Symfony\Component\Serializer\Annotation\Groups;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedForm
 {
     public const PARENT_TYPE_FORM = 'FORM';
     public const PARENT_TYPE_COLLECTION = 'COLLECTION';
 
-    /**
-     * @Groups({"public"})
-     */
+    #[Groups(['public'])]
     protected ?string $name = null;
 
-    /**
-     * @Groups({"public"})
-     */
+    #[Groups(['public'])]
     protected ?string $route = null;
 
     /**
      * @var SerializedFormField[]
-     *
-     * @Groups({"public"})
      */
+    #[Groups(['public'])]
     protected array $fields = [];
 
-    /**
-     * @Groups({"private"})
-     */
+    #[Groups(['private'])]
     private ?string $parentType = null;
 
     public function getName(): string
