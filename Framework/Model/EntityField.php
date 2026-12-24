@@ -73,7 +73,7 @@ class EntityField
         $this->entity = $entity;
     }
 
-    public function getName(): string
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -133,7 +133,7 @@ class EntityField
         $this->inverseReferencedColumnName = $inverseReferencedColumnName;
     }
 
-    public function getJoinTable(): string
+    public function getJoinTable(): ?string
     {
         return $this->joinTable;
     }
@@ -143,7 +143,7 @@ class EntityField
         $this->joinTable = $joinTable;
     }
 
-    public function getJoinTableSchema(): string
+    public function getJoinTableSchema(): ?string
     {
         return $this->joinTableSchema;
     }
@@ -173,7 +173,7 @@ class EntityField
         $this->isNativeType = $isNativeType;
     }
 
-    public function getNativeType(): string
+    public function getNativeType(): ?string
     {
         return $this->nativeType;
     }
@@ -267,7 +267,7 @@ class EntityField
         $this->length = $length;
     }
 
-    public function getPrecision(): int
+    public function getPrecision(): ?int
     {
         return $this->precision;
     }
@@ -277,7 +277,7 @@ class EntityField
         $this->precision = $precision;
     }
 
-    public function getScale(): int
+    public function getScale(): ?int
     {
         return $this->scale;
     }

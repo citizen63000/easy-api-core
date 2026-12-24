@@ -26,6 +26,23 @@ class ApiProblemTest extends TestCase
         }
     }
 
+    public function testGetterReturnTypes(): void
+    {
+        $expectedTypes = [
+            'getStatusCode' => ['int', false],
+            'getErrors' => ['array', false],
+        ];
+
+        foreach ($expectedTypes as $methodName => [$typeName, $allowsNull]) {
+            $method = new \ReflectionMethod(ApiProblem::class, $methodName);
+            $type = $method->getReturnType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $methodName);
+            $this->assertSame($typeName, $type->getName(), $methodName);
+            $this->assertSame($allowsNull, $type->allowsNull(), $methodName);
+        }
+    }
+
     public function testConstructorWithStringError(): void
     {
         $apiProblem = new ApiProblem(Response::HTTP_BAD_REQUEST, ApiProblem::UNEXPECTED_ERROR);

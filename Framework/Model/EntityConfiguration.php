@@ -87,7 +87,7 @@ class EntityConfiguration
         return $this;
     }
 
-    public function getEntityName(): string
+    public function getEntityName(): ?string
     {
         return $this->entityName;
     }
@@ -97,7 +97,7 @@ class EntityConfiguration
         $this->entityName = $entityName;
     }
 
-    public function getEntityFileClassPath(): string
+    public function getEntityFileClassPath(): ?string
     {
         return $this->entityFileClassPath;
     }
@@ -144,7 +144,7 @@ class EntityConfiguration
         $this->isTimestampable = $isTimestampable;
     }
 
-    public function getNamespace(): string
+    public function getNamespace(): ?string
     {
         return $this->namespace;
     }
@@ -174,7 +174,7 @@ class EntityConfiguration
         $this->isParentEntity = $isParentEntity;
     }
 
-    public function getRepositoryClass(): string
+    public function getRepositoryClass(): ?string
     {
         return $this->repositoryClass;
     }

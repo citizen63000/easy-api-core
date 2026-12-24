@@ -14,6 +14,7 @@ class SerializedFormFieldTest extends TestCase
     {
         $field = new SerializedFormField();
 
+        $this->assertNull($field->getName());
         $this->assertNull($field->getLabel());
         $this->assertNull($field->getPlaceholder());
         $this->assertNull($field->getKey());
@@ -66,6 +67,16 @@ class SerializedFormFieldTest extends TestCase
             $this->assertSame($typeName, $type->getName(), $propertyName);
             $this->assertSame($allowsNull, $type->allowsNull(), $propertyName);
         }
+    }
+
+    public function testDefaultValueGetterReturnType(): void
+    {
+        $method = new \ReflectionMethod(SerializedFormField::class, 'getDefaultValue');
+        $type = $method->getReturnType();
+
+        $this->assertInstanceOf(\ReflectionNamedType::class, $type);
+        $this->assertSame('mixed', $type->getName());
+        $this->assertTrue($type->allowsNull());
     }
 
     public function testNullableSettersAcceptNull(): void

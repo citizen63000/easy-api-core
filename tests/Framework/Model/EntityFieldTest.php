@@ -12,8 +12,12 @@ class EntityFieldTest extends TestCase
     {
         $field = new EntityField();
         
-        // Note: getName() and getType() return string but properties can be null
-        // Skip null assertions for these
+        $this->assertNull($field->getName());
+        $this->assertNull($field->getNativeType());
+        $this->assertNull($field->getJoinTable());
+        $this->assertNull($field->getJoinTableSchema());
+        $this->assertNull($field->getPrecision());
+        $this->assertNull($field->getScale());
         $this->assertFalse($field->isPrimary());
         $this->assertTrue($field->isNativeType());
         $this->assertFalse($field->isRequired());

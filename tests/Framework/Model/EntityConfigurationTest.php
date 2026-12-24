@@ -16,7 +16,10 @@ class EntityConfigurationTest extends TestCase
         $this->assertNull($config->getSchema());
         $this->assertNull($config->getTableName());
         $this->assertFalse($config->isMappedSuperclass());
-        // Note: getEntityName() returns string but property can be null - skip this assertion
+        $this->assertNull($config->getEntityName());
+        $this->assertNull($config->getEntityFileClassPath());
+        $this->assertNull($config->getNamespace());
+        $this->assertNull($config->getRepositoryClass());
         $this->assertEmpty($config->getFields());
     }
 

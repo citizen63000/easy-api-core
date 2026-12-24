@@ -24,7 +24,7 @@ class SerializedForm
     #[Groups(['private'])]
     private ?string $parentType = null;
 
-    public function getName(): string
+    public function getName(): ?string
     {
         return $this->name;
     }

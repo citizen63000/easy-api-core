@@ -86,7 +86,7 @@ class SerializedFormField
     #[Groups(['public'])]
     private array $dynamicChoices = [];
 
-    public function getName(): string
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -226,10 +226,7 @@ class SerializedFormField
         $this->widget = $widget;
     }
 
-    /**
-     * @return mixed|null
-     */
-    public function getDefaultValue()
+    public function getDefaultValue(): mixed
     {
         return $this->defaultValue;
     }

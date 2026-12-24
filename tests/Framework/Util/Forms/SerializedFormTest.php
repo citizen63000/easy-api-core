@@ -13,7 +13,7 @@ class SerializedFormTest extends TestCase
     {
         $form = new SerializedForm();
 
-        // Note: getName() returns string but property can be null - skip null assertions
+        $this->assertNull($form->getName());
         $this->assertNull($form->getRoute());
         $this->assertEmpty($form->getFields());
         $this->assertNull($form->getParentType());
