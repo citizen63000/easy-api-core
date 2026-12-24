@@ -90,10 +90,11 @@ This is also what **easy-api-tests** uses to auto-generate the default `DataSent
 
 ### Abstract Command
 
-Base class for console commands with Doctrine and container access:
+Base class for console commands with a timestamped logging helper:
 
 ```php
 use EasyApiCore\Command\AbstractCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -101,7 +102,6 @@ class MyCommand extends AbstractCommand
 {
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $repository = $this->getRepository(Product::class);
         $this->writeLog($output, 'Processing...');
 
         return Command::SUCCESS;
@@ -109,7 +109,7 @@ class MyCommand extends AbstractCommand
 }
 ```
 
-`AbstractCommand` (constructor `__construct(?string $name = null, ?ContainerInterface $container = null)`) provides `writeLog()`, `get($id)`, `getContainer()`, `getDoctrine()`, `getParameter($name)`.
+`AbstractCommand` provides `writeLog()`. Dependencies must be injected into the concrete command instead of using an embedded container.
 
 ### Core Utilities Trait
 
@@ -183,7 +183,7 @@ Constructor: `__construct(int $statusCode, string|array $errors, bool $prefix = 
 
 | Component | Description |
 |-----------|-------------|
-| `Command\AbstractCommand` | Base console command with Doctrine/container access (`writeLog`, `getRepository`-style helpers) |
+| `Command\AbstractCommand` | Base console command with timestamped logging (`writeLog`) |
 | `Form\Type\AbstractApiType` | Base form type with conditional validation groups (`$groupsConditions`) |
 | `Model\EntityConfiguration` / `Model\EntityField` | Entity metadata models |
 | `Util\CoreUtilsTrait` | Common utilities for services/controllers (`persistAndFlush`, `getRepository`, `getCache`, ...) |
