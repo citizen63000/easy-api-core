@@ -30,7 +30,7 @@ class EntityConfiguration
 
     protected ?string $inheritanceType = null;
 
-    protected bool $isTimestampable = false;
+    protected ?bool $isTimestampable = false;
 
     protected array $fields = [];
 

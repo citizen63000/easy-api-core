@@ -187,6 +187,21 @@ class EntityConfigurationTest extends TestCase
         $this->assertTrue($config->isTimestampable());
     }
 
+    public function testIsTimestampableAllowsNull(): void
+    {
+        $property = new \ReflectionProperty(EntityConfiguration::class, 'isTimestampable');
+        $type = $property->getType();
+
+        $this->assertInstanceOf(\ReflectionNamedType::class, $type);
+        $this->assertSame('bool', $type->getName());
+        $this->assertTrue($type->allowsNull());
+
+        $config = new EntityConfiguration();
+        $config->setIsTimestampable(null);
+
+        $this->assertNull($config->isTimestampable());
+    }
+
     public function testSetAndGetRepositoryClass(): void
     {
         $config = new EntityConfiguration();

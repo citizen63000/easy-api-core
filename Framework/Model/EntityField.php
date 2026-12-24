@@ -42,7 +42,7 @@ class EntityField
 
     protected bool $isAutoIncremented = false;
 
-    protected $default;
+    protected mixed $default = null;
 
     protected ?int $length = null;
 
@@ -56,7 +56,7 @@ class EntityField
      */
     protected ?int $scale = null;
 
-    protected $randomValue;
+    protected mixed $randomValue = null;
 
     public function __toString()
     {

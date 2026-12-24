@@ -8,6 +8,24 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ApiProblemTest extends TestCase
 {
+    public function testPropertyTypes(): void
+    {
+        $expectedTypes = [
+            'statusCode' => ['int', false],
+            'errors' => ['array', false],
+            'extraData' => ['array', false],
+        ];
+
+        foreach ($expectedTypes as $propertyName => [$typeName, $allowsNull]) {
+            $property = new \ReflectionProperty(ApiProblem::class, $propertyName);
+            $type = $property->getType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $propertyName);
+            $this->assertSame($typeName, $type->getName(), $propertyName);
+            $this->assertSame($allowsNull, $type->allowsNull(), $propertyName);
+        }
+    }
+
     public function testConstructorWithStringError(): void
     {
         $apiProblem = new ApiProblem(Response::HTTP_BAD_REQUEST, ApiProblem::UNEXPECTED_ERROR);

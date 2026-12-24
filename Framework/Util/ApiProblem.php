@@ -66,20 +66,11 @@ class ApiProblem
 
     // endregion
 
-    /**
-     * @var int
-     */
-    private $statusCode;
+    private int $statusCode;
 
-    /**
-     * @var array
-     */
-    private $errors = [];
+    private array $errors = [];
 
-    /**
-     * @var array
-     */
-    private $extraData = [];
+    private array $extraData = [];
 
     /**
      * ApiProblem constructor.

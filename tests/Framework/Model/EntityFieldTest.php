@@ -20,6 +20,20 @@ class EntityFieldTest extends TestCase
         $this->assertNull($field->getLength());
     }
 
+    public function testDefaultAndRandomValuePropertyTypes(): void
+    {
+        foreach (['default', 'randomValue'] as $propertyName) {
+            $property = new \ReflectionProperty(EntityField::class, $propertyName);
+            $type = $property->getType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $propertyName);
+            $this->assertSame('mixed', $type->getName(), $propertyName);
+            $this->assertTrue($type->allowsNull(), $propertyName);
+            $this->assertTrue($property->hasDefaultValue(), $propertyName);
+            $this->assertNull($property->getDefaultValue(), $propertyName);
+        }
+    }
+
     public function testSetAndGetName(): void
     {
         $field = new EntityField();
