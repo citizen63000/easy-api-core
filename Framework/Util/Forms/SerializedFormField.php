@@ -13,110 +13,78 @@ class SerializedFormField
     #[Groups(['public'])]
     protected ?string $label = null;
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $placeholder;
+    protected ?string $placeholder = null;
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $key;
+    protected ?string $key = null;
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $type = '';
+    protected string $type = '';
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $format;
+    protected ?string $format = null;
 
-    /**
-     * @var bool
-     */
     #[Groups(['public'])]
-    protected $required;
+    protected bool $required = false;
 
     /**
      * @var string[]
      */
     #[Groups(['public'])]
-    protected $conditions = [];
+    protected array $conditions = [];
 
     /**
      * @var string[]
      */
     #[Groups(['private'])]
-    protected $validationGroups = [];
+    protected array $validationGroups = [];
 
     /**
      * @var string[]
      */
     #[Groups(['public'])]
-    protected $conditionedFields = [];
+    protected array $conditionedFields = [];
 
     /**
      * EmbeddedForm.
-     *
-     * @var SerializedForm
      */
     #[Groups(['public'])]
-    protected $form;
+    protected ?SerializedForm $form = null;
 
-    /**
-     * @var SerializedForm
-     */
     #[Groups(['private'])]
-    protected $parentForm;
+    protected ?SerializedForm $parentForm = null;
 
     /**
      * @var string[]
      */
     #[Groups(['public'])]
-    protected $values = [];
+    protected array $values = [];
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $widget = 'input';
+    protected ?string $widget = 'input';
 
-    /**
-     * @var mixed|null
-     */
     #[OA\Property(type: 'string')]
     #[Groups(['public'])]
-    protected $defaultValue = '';
+    protected mixed $defaultValue = '';
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $group = '';
+    protected ?string $group = '';
 
     /**
      * @var string[]
      */
     #[Groups(['public'])]
-    protected $attr = [];
+    protected array $attr = [];
 
-    /**
-     * @var string
-     */
     #[Groups(['public'])]
-    protected $discriminator = '';
+    protected ?string $discriminator = '';
 
     /**
      * @var string[]
      */
     #[Groups(['public'])]
-    private $dynamicChoices = [];
+    private array $dynamicChoices = [];
 
     public function getName(): string
     {

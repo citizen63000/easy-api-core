@@ -14,9 +14,12 @@ class SerializedFormFieldTest extends TestCase
     {
         $field = new SerializedFormField();
 
-        // Note: Some getters return non-nullable types but properties can be null
-        // Skip null assertions for those
+        $this->assertNull($field->getLabel());
+        $this->assertNull($field->getPlaceholder());
+        $this->assertNull($field->getKey());
         $this->assertEquals('', $field->getType());
+        $this->assertNull($field->getFormat());
+        $this->assertFalse($field->isRequired());
         $this->assertEmpty($field->getConditions());
         $this->assertEmpty($field->getValidationGroups());
         $this->assertEmpty($field->getConditionedFields());
@@ -29,6 +32,60 @@ class SerializedFormFieldTest extends TestCase
         $this->assertEmpty($field->getAttr());
         $this->assertEquals('', $field->getDiscriminator());
         $this->assertEmpty($field->getDynamicChoices());
+    }
+
+    public function testPropertyTypes(): void
+    {
+        $expectedTypes = [
+            'name' => ['string', true],
+            'label' => ['string', true],
+            'placeholder' => ['string', true],
+            'key' => ['string', true],
+            'type' => ['string', false],
+            'format' => ['string', true],
+            'required' => ['bool', false],
+            'conditions' => ['array', false],
+            'validationGroups' => ['array', false],
+            'conditionedFields' => ['array', false],
+            'form' => [SerializedForm::class, true],
+            'parentForm' => [SerializedForm::class, true],
+            'values' => ['array', false],
+            'widget' => ['string', true],
+            'defaultValue' => ['mixed', true],
+            'group' => ['string', true],
+            'attr' => ['array', false],
+            'discriminator' => ['string', true],
+            'dynamicChoices' => ['array', false],
+        ];
+
+        foreach ($expectedTypes as $propertyName => [$typeName, $allowsNull]) {
+            $property = new \ReflectionProperty(SerializedFormField::class, $propertyName);
+            $type = $property->getType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $propertyName);
+            $this->assertSame($typeName, $type->getName(), $propertyName);
+            $this->assertSame($allowsNull, $type->allowsNull(), $propertyName);
+        }
+    }
+
+    public function testNullableSettersAcceptNull(): void
+    {
+        $field = new SerializedFormField();
+        $field->setLabel(null);
+        $field->setFormat(null);
+        $field->setParentForm();
+        $field->setWidget(null);
+        $field->setDefaultValue(null);
+        $field->setGroup(null);
+        $field->setDiscriminator(null);
+
+        $this->assertNull($field->getLabel());
+        $this->assertNull($field->getFormat());
+        $this->assertNull($field->getParentForm());
+        $this->assertNull($field->getWidget());
+        $this->assertNull($field->getDefaultValue());
+        $this->assertNull($field->getGroup());
+        $this->assertNull($field->getDiscriminator());
     }
 
     public function testGroupsAttributes(): void
