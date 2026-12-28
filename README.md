@@ -115,7 +115,7 @@ class MyCommand extends AbstractCommand
 
 Provides shortcuts for common operations in controllers or services (requires the using class to implement `getDoctrine()`, `getParameter()` and `getContainer()`). `getContainer()` must return a PSR-11 `ContainerInterface`; Symfony containers and service locators are supported.
 
-`DoctrineTrait` and `ParameterTrait` are optional implementations that a using class can compose to satisfy the first two contracts. They are not composed by `CoreUtilsTrait`. `ParameterTrait` requires a Symfony container, while `DoctrineTrait` and `getCache()` support PSR-11 containers. The `doctrine` service must implement `ManagerRegistry`, and the `easy_api.user_class` parameter must be a string:
+`DoctrineTrait` and `ParameterTrait` are optional implementations that a using class can compose to satisfy the first two contracts. They are not composed by `CoreUtilsTrait`. `ParameterTrait` first uses a Symfony DI container directly. For any other PSR-11 container, it falls back to the `parameter_bag` service, which must implement `ContainerBagInterface`. It throws `UnexpectedValueException` if that service is invalid and `LogicException` when neither a Symfony container nor a locator providing `parameter_bag` is available. `DoctrineTrait` and `getCache()` support PSR-11 containers. The `doctrine` service must implement `ManagerRegistry`, and the `easy_api.user_class` parameter must be a string:
 
 ```php
 use EasyApiCore\Util\CoreUtilsTrait;
