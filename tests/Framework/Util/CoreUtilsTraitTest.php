@@ -8,7 +8,9 @@ use Doctrine\Persistence\ObjectRepository;
 use EasyApiCore\Util\CoreUtilsTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
 /**
  * Concrete class using CoreUtilsTrait for testing
@@ -65,6 +67,30 @@ class CoreUtilsTraitTestClass
     public function callGetUserClassname(): string
     {
         return $this->getUserClassname();
+    }
+
+    public function callGetCache(): CacheItemPoolInterface
+    {
+        return $this->getCache();
+    }
+}
+
+class PsrCoreUtilsTraitTestClass
+{
+    use CoreUtilsTrait;
+
+    public function __construct(private PsrContainerInterface $container)
+    {
+    }
+
+    protected function getDoctrine(): ?ManagerRegistry
+    {
+        return null;
+    }
+
+    protected function getContainer(): PsrContainerInterface
+    {
+        return $this->container;
     }
 
     public function callGetCache(): CacheItemPoolInterface
@@ -185,6 +211,17 @@ class CoreUtilsTraitTest extends TestCase
         $result = $testClass->callGetCache();
 
         $this->assertSame($cache, $result);
+    }
+
+    public function testGetCacheWithPsrServiceLocator(): void
+    {
+        $cache = $this->createMock(CacheItemPoolInterface::class);
+        $container = new ServiceLocator([
+            'cache.app' => static fn (): mixed => $cache,
+        ]);
+        $testClass = new PsrCoreUtilsTraitTestClass($container);
+
+        self::assertSame($cache, $testClass->callGetCache());
     }
 
     public function testGetEntityManagerWithNullDoctrine(): void

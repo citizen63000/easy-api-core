@@ -113,7 +113,7 @@ class MyCommand extends AbstractCommand
 
 ### Core Utilities Trait
 
-Provides shortcuts for common operations in controllers or services (requires the using class to implement `getDoctrine()` and `getContainer()`):
+Provides shortcuts for common operations in controllers or services (requires the using class to implement `getDoctrine()` and `getContainer()`). `getContainer()` must return a PSR-11 `ContainerInterface`; Symfony containers and service locators are supported:
 
 ```php
 use EasyApiCore\Util\CoreUtilsTrait;

@@ -39,7 +39,7 @@ Les commandes d'exécution, de filtrage et de génération de la couverture sont
 
 ### État actuel
 
-- **220 tests** / **578 assertions**
+- **333 tests** / **936 assertions**
 - **18/18 fichiers ont des tests**
 - **2 tests skippés** (méthodes avec `exit()` dans EntityConfigLoader)
 
@@ -47,17 +47,16 @@ Les commandes d'exécution, de filtrage et de génération de la couverture sont
 
 ```
 Summary:
-  Classes: 33.33% (6/18)
-  Methods: 72.73% (184/253)
-  Lines:   34.28% (400/1167)
+  Classes: 38.89% (7/18)
+  Methods: 87.50% (217/248)
+  Lines:   69.10% (803/1162)
 ```
 
 **Classes avec excellente couverture (90%+ lines)** :
-- AbstractCommand, Configuration, CoreUtilsTrait, SerializedForm, CaseConverter, Inflector, SerializedFormField, EntityConfiguration, ApiProblem, AbstractApiType
+- AbstractCommand, Configuration, CoreUtilsTrait, SerializedForm, CaseConverter, Inflector, SerializedFormField, EntityConfiguration, ApiProblem, AbstractApiType, DirectoryManipulator, MimeUtil
 
 **Classes avec couverture faible (<50% lines)** :
-- EntityField (30.11%), FormSerializer (6.98%), EntityConfigLoader (7.25%)
-- MimeUtil (0%), FormFieldSerializerConfigurationSetterTrait (0%)
+- EntityConfigLoader (7.77%), FormSerializer (47.98%)
 
 ### Conventions supplémentaires
 
