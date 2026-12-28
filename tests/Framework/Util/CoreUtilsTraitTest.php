@@ -13,7 +13,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
 /**
- * Concrete class using CoreUtilsTrait for testing
+ * Concrete class using CoreUtilsTrait for testing.
  */
 class CoreUtilsTraitTestClass
 {
@@ -193,7 +193,7 @@ class CoreUtilsTraitTest extends TestCase
 
         $result = $testClass->callGetUserClassname();
 
-        $this->assertEquals('App\Entity\User', $result);
+        $this->assertSame('App\Entity\User', $result);
     }
 
     public function testGetCache(): void
