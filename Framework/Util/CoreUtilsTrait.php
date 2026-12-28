@@ -12,6 +12,8 @@ trait CoreUtilsTrait
 {
     abstract protected function getDoctrine(): ?ManagerRegistry;
 
+    abstract protected function getParameter(string $name): array|bool|string|int|float|\UnitEnum|null;
+
     abstract protected function getContainer(): ContainerInterface;
 
     /**
@@ -51,7 +53,13 @@ trait CoreUtilsTrait
 
     protected function getUserClassname(): string
     {
-        return $this->getParameter('easy_api.user_class');
+        $userClassname = $this->getParameter('easy_api.user_class');
+
+        if (!\is_string($userClassname)) {
+            throw new \UnexpectedValueException('The parameter "easy_api.user_class" must be a string.');
+        }
+
+        return $userClassname;
     }
 
     /**
