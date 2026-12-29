@@ -2,145 +2,91 @@
 
 namespace EasyApiCore\Util\Forms;
 
-use OpenApi\Annotations as OA;
-use Symfony\Component\Serializer\Annotation\Groups;
+use OpenApi\Attributes as OA;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedFormField
 {
-    /**
-     * @Groups({"public"})
-     */
+    #[Groups(['public'])]
     protected ?string $name = null;
 
-    /**
-     * @Groups({"public"})
-     */
+    #[Groups(['public'])]
     protected ?string $label = null;
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $placeholder;
+    #[Groups(['public'])]
+    protected ?string $placeholder = null;
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $key;
+    #[Groups(['public'])]
+    protected ?string $key = null;
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $type = '';
+    #[Groups(['public'])]
+    protected string $type = '';
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $format;
+    #[Groups(['public'])]
+    protected ?string $format = null;
 
-    /**
-     * @var bool
-     *
-     * @Groups({"public"})
-     */
-    protected $required;
+    #[Groups(['public'])]
+    protected bool $required = false;
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
-    protected $conditions = [];
+    #[Groups(['public'])]
+    protected array $conditions = [];
 
     /**
      * @var string[]
-     *
-     * @Groups({"private"})
      */
-    protected $validationGroups = [];
+    #[Groups(['private'])]
+    protected array $validationGroups = [];
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
-    protected $conditionedFields = [];
+    #[Groups(['public'])]
+    protected array $conditionedFields = [];
 
     /**
      * EmbeddedForm.
-     *
-     * @var SerializedForm
-     *
-     * @Groups({"public"})
      */
-    protected $form;
+    #[Groups(['public'])]
+    protected ?SerializedForm $form = null;
 
-    /**
-     * @var SerializedForm
-     *
-     * @Groups({"private"})
-     */
-    protected $parentForm;
+    #[Groups(['private'])]
+    protected ?SerializedForm $parentForm = null;
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
-    protected $values = [];
+    #[Groups(['public'])]
+    protected array $values = [];
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $widget = 'input';
+    #[Groups(['public'])]
+    protected ?string $widget = 'input';
 
-    /**
-     * @var mixed|null
-     *
-     * @OA\Property(type="string")
-     *
-     * @Groups({"public"})
-     */
-    protected $defaultValue = '';
+    #[OA\Property(type: 'string')]
+    #[Groups(['public'])]
+    protected mixed $defaultValue = '';
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $group = '';
+    #[Groups(['public'])]
+    protected ?string $group = '';
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
-    protected $attr = [];
+    #[Groups(['public'])]
+    protected array $attr = [];
 
-    /**
-     * @var string
-     *
-     * @Groups({"public"})
-     */
-    protected $discriminator = '';
+    #[Groups(['public'])]
+    protected ?string $discriminator = '';
 
     /**
      * @var string[]
-     *
-     * @Groups({"public"})
      */
-    private $dynamicChoices = [];
+    #[Groups(['public'])]
+    private array $dynamicChoices = [];
 
-    public function getName(): string
+    public function getName(): ?string
     {
         return $this->name;
     }
@@ -280,10 +226,7 @@ class SerializedFormField
         $this->widget = $widget;
     }
 
-    /**
-     * @return mixed|null
-     */
-    public function getDefaultValue()
+    public function getDefaultValue(): mixed
     {
         return $this->defaultValue;
     }

@@ -30,7 +30,7 @@ Les versions de PHP, Symfony et Doctrine supportées sont indiquées dans la sec
 - **Type hints** : utiliser les types stricts (`string`, `int`, `bool`, etc.)
 - **Return types** : toujours spécifier le type de retour
 - **Nullable** : utiliser `?Type` au lieu de `Type|null` pour les paramètres
-- **Container** : utiliser `Symfony\Component\DependencyInjection\ContainerInterface` (pas PSR-11) pour accéder à `getParameter()`
+- **Container** : `ParameterTrait` utilise d’abord le conteneur Symfony DI, puis le service PSR-11 `parameter_bag` implémentant `ContainerBagInterface` ; lever `UnexpectedValueException` si ce service est invalide et `LogicException` si aucun mécanisme n’est disponible
 - **Doctrine DBAL** : version 4.x, utiliser `fetchAllAssociative()` au lieu de `fetchAll(\PDO::FETCH_ASSOC)`
 
 ## Tests unitaires
@@ -39,25 +39,24 @@ Les commandes d'exécution, de filtrage et de génération de la couverture sont
 
 ### État actuel
 
-- **220 tests** / **578 assertions**
-- **18/18 fichiers ont des tests**
+- **342 tests** / **955 assertions**
+- **20/20 fichiers ont des tests**
 - **2 tests skippés** (méthodes avec `exit()` dans EntityConfigLoader)
 
 ### Couverture de code réelle (mesurée avec Xdebug)
 
 ```
 Summary:
-  Classes: 33.33% (6/18)
-  Methods: 72.73% (184/253)
-  Lines:   34.28% (400/1167)
+  Classes: 45.00% (9/20)
+  Methods: 87.60% (219/250)
+  Lines:   69.60% (822/1181)
 ```
 
 **Classes avec excellente couverture (90%+ lines)** :
-- AbstractCommand, Configuration, CoreUtilsTrait, SerializedForm, CaseConverter, Inflector, SerializedFormField, EntityConfiguration, ApiProblem, AbstractApiType
+- AbstractCommand, Configuration, CoreUtilsTrait, DoctrineTrait, ParameterTrait, SerializedForm, CaseConverter, Inflector, SerializedFormField, EntityConfiguration, ApiProblem, AbstractApiType, DirectoryManipulator, MimeUtil
 
 **Classes avec couverture faible (<50% lines)** :
-- EntityField (30.11%), FormSerializer (6.98%), EntityConfigLoader (7.25%)
-- MimeUtil (0%), FormFieldSerializerConfigurationSetterTrait (0%)
+- EntityConfigLoader (7.77%), FormSerializer (47.98%)
 
 ### Conventions supplémentaires
 
@@ -104,7 +103,7 @@ Le workflow général de contribution est décrit dans le [README.md](README.md#
 - Toujours créer une PR pour les modifications
 - Inclure une description détaillée
 - Lier aux issues si applicable
-- Les tests doivent passer avant merge (220 tests)
+- Les tests doivent passer avant merge (342 tests)
 
 ## Problèmes connus
 
@@ -137,7 +136,7 @@ Le workflow général de contribution est décrit dans le [README.md](README.md#
 1. **Tests** : toujours créer des tests unitaires pour les nouvelles fonctionnalités
 2. **Documentation** : commenter le code complexe et mettre à jour le README, le README des tests ou le présent fichier selon le sujet, sans dupliquer les informations
 3. **Style** : respecter le `.php-cs` et exécuter les commandes de style documentées dans le README
-4. **Validation** : toujours exécuter `make test` avant de terminer (220 tests doivent passer)
+4. **Validation** : toujours exécuter `make test` avant de terminer (342 tests doivent passer)
 
 ### Ce que vous pouvez faire sans autorisation
 

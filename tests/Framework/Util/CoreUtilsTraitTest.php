@@ -6,12 +6,16 @@ use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use Doctrine\Persistence\ObjectRepository;
 use EasyApiCore\Util\CoreUtilsTrait;
+use EasyApiCore\Util\DoctrineTrait;
+use EasyApiCore\Util\ParameterTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
+use Psr\Container\ContainerInterface as PsrContainerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\ServiceLocator;
 
 /**
- * Concrete class using CoreUtilsTrait for testing
+ * Concrete class using CoreUtilsTrait for testing.
  */
 class CoreUtilsTraitTestClass
 {
@@ -36,7 +40,7 @@ class CoreUtilsTraitTestClass
         return $this->container;
     }
 
-    public function getParameter(string $name): mixed
+    public function getParameter(string $name): array|bool|string|int|float|\UnitEnum|null
     {
         return $this->container->getParameter($name);
     }
@@ -65,6 +69,32 @@ class CoreUtilsTraitTestClass
     public function callGetUserClassname(): string
     {
         return $this->getUserClassname();
+    }
+
+    public function callGetCache(): CacheItemPoolInterface
+    {
+        return $this->getCache();
+    }
+}
+
+class PsrCoreUtilsTraitTestClass
+{
+    use CoreUtilsTrait;
+    use DoctrineTrait;
+    use ParameterTrait;
+
+    public function __construct(private PsrContainerInterface $container)
+    {
+    }
+
+    protected function getContainer(): PsrContainerInterface
+    {
+        return $this->container;
+    }
+
+    public function callGetEntityManager(): ?ObjectManager
+    {
+        return $this->getEntityManager();
     }
 
     public function callGetCache(): CacheItemPoolInterface
@@ -167,7 +197,22 @@ class CoreUtilsTraitTest extends TestCase
 
         $result = $testClass->callGetUserClassname();
 
-        $this->assertEquals('App\Entity\User', $result);
+        $this->assertSame('App\Entity\User', $result);
+    }
+
+    public function testGetUserClassnameWithInvalidParameter(): void
+    {
+        $container = $this->createMock(ContainerInterface::class);
+        $container->expects($this->once())
+            ->method('getParameter')
+            ->with('easy_api.user_class')
+            ->willReturn(null);
+
+        $testClass = new CoreUtilsTraitTestClass(null, $container);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('The parameter "easy_api.user_class" must be a string.');
+        $testClass->callGetUserClassname();
     }
 
     public function testGetCache(): void
@@ -185,6 +230,33 @@ class CoreUtilsTraitTest extends TestCase
         $result = $testClass->callGetCache();
 
         $this->assertSame($cache, $result);
+    }
+
+    public function testGetCacheWithPsrServiceLocator(): void
+    {
+        $cache = $this->createMock(CacheItemPoolInterface::class);
+        $container = new ServiceLocator([
+            'cache.app' => static fn (): mixed => $cache,
+        ]);
+        $testClass = new PsrCoreUtilsTraitTestClass($container);
+
+        self::assertSame($cache, $testClass->callGetCache());
+    }
+
+    public function testGetEntityManagerWithPsrServiceLocator(): void
+    {
+        $objectManager = $this->createMock(ObjectManager::class);
+        $doctrine = $this->createMock(ManagerRegistry::class);
+        $doctrine->expects($this->once())
+            ->method('getManager')
+            ->willReturn($objectManager);
+
+        $container = new ServiceLocator([
+            'doctrine' => static fn (): mixed => $doctrine,
+        ]);
+        $testClass = new PsrCoreUtilsTraitTestClass($container);
+
+        self::assertSame($objectManager, $testClass->callGetEntityManager());
     }
 
     public function testGetEntityManagerWithNullDoctrine(): void

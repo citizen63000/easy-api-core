@@ -90,10 +90,11 @@ This is also what **easy-api-tests** uses to auto-generate the default `DataSent
 
 ### Abstract Command
 
-Base class for console commands with Doctrine and container access:
+Base class for console commands with a timestamped logging helper:
 
 ```php
 use EasyApiCore\Command\AbstractCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -101,7 +102,6 @@ class MyCommand extends AbstractCommand
 {
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $repository = $this->getRepository(Product::class);
         $this->writeLog($output, 'Processing...');
 
         return Command::SUCCESS;
@@ -109,18 +109,34 @@ class MyCommand extends AbstractCommand
 }
 ```
 
-`AbstractCommand` (constructor `__construct(?string $name = null, ?ContainerInterface $container = null)`) provides `writeLog()`, `get($id)`, `getContainer()`, `getDoctrine()`, `getParameter($name)`.
+`AbstractCommand` provides `writeLog()`. Dependencies must be injected into the concrete command instead of using an embedded container.
 
 ### Core Utilities Trait
 
-Provides shortcuts for common operations in controllers or services (requires the using class to implement `getDoctrine()` and `getContainer()`):
+Provides shortcuts for common operations in controllers or services (requires the using class to implement `getDoctrine()`, `getParameter()` and `getContainer()`). `getContainer()` must return a PSR-11 `ContainerInterface`; Symfony containers and service locators are supported.
+
+`DoctrineTrait` and `ParameterTrait` are optional implementations that a using class can compose to satisfy the first two contracts. They are not composed by `CoreUtilsTrait`. `ParameterTrait` first uses a Symfony DI container directly. For any other PSR-11 container, it falls back to the `parameter_bag` service, which must implement `ContainerBagInterface`. It throws `UnexpectedValueException` if that service is invalid and `LogicException` when neither a Symfony container nor a locator providing `parameter_bag` is available. `DoctrineTrait` and `getCache()` support PSR-11 containers. The `doctrine` service must implement `ManagerRegistry`, and the `easy_api.user_class` parameter must be a string:
 
 ```php
 use EasyApiCore\Util\CoreUtilsTrait;
+use EasyApiCore\Util\DoctrineTrait;
+use EasyApiCore\Util\ParameterTrait;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 class MyService
 {
     use CoreUtilsTrait;
+    use DoctrineTrait;
+    use ParameterTrait;
+
+    public function __construct(private ContainerInterface $container)
+    {
+    }
+
+    protected function getContainer(): ContainerInterface
+    {
+        return $this->container;
+    }
 
     public function saveProduct(Product $product): void
     {
@@ -183,7 +199,7 @@ Constructor: `__construct(int $statusCode, string|array $errors, bool $prefix = 
 
 | Component | Description |
 |-----------|-------------|
-| `Command\AbstractCommand` | Base console command with Doctrine/container access (`writeLog`, `getRepository`-style helpers) |
+| `Command\AbstractCommand` | Base console command with timestamped logging (`writeLog`) |
 | `Form\Type\AbstractApiType` | Base form type with conditional validation groups (`$groupsConditions`) |
 | `Model\EntityConfiguration` / `Model\EntityField` | Entity metadata models |
 | `Util\CoreUtilsTrait` | Common utilities for services/controllers (`persistAndFlush`, `getRepository`, `getCache`, ...) |
@@ -280,6 +296,8 @@ easy-api-core/
 
 - PHP >= 8.3
 - Symfony 6.4, 7.x, 8.0
+- Symfony TypeInfo 7.4 / 8.0
+- NelmioApiDocBundle 5.14+
 - Doctrine ORM 2.7+ / 3.x
 
 ## Support

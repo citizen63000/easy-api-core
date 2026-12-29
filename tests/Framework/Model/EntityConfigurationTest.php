@@ -16,7 +16,10 @@ class EntityConfigurationTest extends TestCase
         $this->assertNull($config->getSchema());
         $this->assertNull($config->getTableName());
         $this->assertFalse($config->isMappedSuperclass());
-        // Note: getEntityName() returns string but property can be null - skip this assertion
+        $this->assertNull($config->getEntityName());
+        $this->assertNull($config->getEntityFileClassPath());
+        $this->assertNull($config->getNamespace());
+        $this->assertNull($config->getRepositoryClass());
         $this->assertEmpty($config->getFields());
     }
 
@@ -185,6 +188,21 @@ class EntityConfigurationTest extends TestCase
         
         $config->setIsTimestampable(true);
         $this->assertTrue($config->isTimestampable());
+    }
+
+    public function testIsTimestampableAllowsNull(): void
+    {
+        $property = new \ReflectionProperty(EntityConfiguration::class, 'isTimestampable');
+        $type = $property->getType();
+
+        $this->assertInstanceOf(\ReflectionNamedType::class, $type);
+        $this->assertSame('bool', $type->getName());
+        $this->assertTrue($type->allowsNull());
+
+        $config = new EntityConfiguration();
+        $config->setIsTimestampable(null);
+
+        $this->assertNull($config->isTimestampable());
     }
 
     public function testSetAndGetRepositoryClass(): void

@@ -12,12 +12,30 @@ class EntityFieldTest extends TestCase
     {
         $field = new EntityField();
         
-        // Note: getName() and getType() return string but properties can be null
-        // Skip null assertions for these
+        $this->assertNull($field->getName());
+        $this->assertNull($field->getNativeType());
+        $this->assertNull($field->getJoinTable());
+        $this->assertNull($field->getJoinTableSchema());
+        $this->assertNull($field->getPrecision());
+        $this->assertNull($field->getScale());
         $this->assertFalse($field->isPrimary());
         $this->assertTrue($field->isNativeType());
         $this->assertFalse($field->isRequired());
         $this->assertNull($field->getLength());
+    }
+
+    public function testDefaultAndRandomValuePropertyTypes(): void
+    {
+        foreach (['default', 'randomValue'] as $propertyName) {
+            $property = new \ReflectionProperty(EntityField::class, $propertyName);
+            $type = $property->getType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $propertyName);
+            $this->assertSame('mixed', $type->getName(), $propertyName);
+            $this->assertTrue($type->allowsNull(), $propertyName);
+            $this->assertTrue($property->hasDefaultValue(), $propertyName);
+            $this->assertNull($property->getDefaultValue(), $propertyName);
+        }
     }
 
     public function testSetAndGetName(): void

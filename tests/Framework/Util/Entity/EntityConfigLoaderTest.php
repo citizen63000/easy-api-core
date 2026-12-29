@@ -81,6 +81,37 @@ class EntityConfigLoaderTest extends TestCase
         $this->assertNull($result);
     }
 
+    public function testPropertyTypes(): void
+    {
+        $expectedTypes = [
+            'config' => [EntityConfiguration::class, true],
+            'possibleNativeTypes' => ['array', false],
+        ];
+
+        foreach ($expectedTypes as $propertyName => [$typeName, $allowsNull]) {
+            $property = new \ReflectionProperty(EntityConfigLoader::class, $propertyName);
+            $type = $property->getType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $propertyName);
+            $this->assertSame($typeName, $type->getName(), $propertyName);
+            $this->assertSame($allowsNull, $type->allowsNull(), $propertyName);
+        }
+    }
+
+    public function testGetConfigReturnsNullByDefault(): void
+    {
+        $method = new \ReflectionMethod(EntityConfigLoader::class, 'getConfig');
+        $type = $method->getReturnType();
+
+        $this->assertInstanceOf(\ReflectionNamedType::class, $type);
+        $this->assertSame(EntityConfiguration::class, $type->getName());
+        $this->assertTrue($type->allowsNull());
+
+        $loader = new EntityConfigLoader();
+
+        $this->assertNull($loader->getConfig());
+    }
+
     public function testPossibleNativeTypesContainsExpectedValues(): void
     {
         $reflection = new \ReflectionClass(EntityConfigLoader::class);

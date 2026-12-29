@@ -5,6 +5,7 @@ namespace EasyApiCore\Tests\Framework\Util\Forms;
 use EasyApiCore\Util\Forms\SerializedForm;
 use EasyApiCore\Util\Forms\SerializedFormField;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedFormTest extends TestCase
 {
@@ -12,7 +13,7 @@ class SerializedFormTest extends TestCase
     {
         $form = new SerializedForm();
 
-        // Note: getName() returns string but property can be null - skip null assertions
+        $this->assertNull($form->getName());
         $this->assertNull($form->getRoute());
         $this->assertEmpty($form->getFields());
         $this->assertNull($form->getParentType());
@@ -148,6 +149,24 @@ class SerializedFormTest extends TestCase
 
         $form->setParentType(SerializedForm::PARENT_TYPE_FORM);
         $this->assertFalse($form->isInCollection());
+    }
+
+    public function testGroupsAttributes(): void
+    {
+        $expectedGroups = [
+            'name' => ['public'],
+            'route' => ['public'],
+            'fields' => ['public'],
+            'parentType' => ['private'],
+        ];
+
+        foreach ($expectedGroups as $propertyName => $groups) {
+            $property = new \ReflectionProperty(SerializedForm::class, $propertyName);
+            $attributes = $property->getAttributes(Groups::class);
+
+            $this->assertCount(1, $attributes, $propertyName);
+            $this->assertSame($groups, $attributes[0]->getArguments()[0], $propertyName);
+        }
     }
 
     public function testConstants(): void

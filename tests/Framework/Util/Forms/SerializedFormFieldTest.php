@@ -4,7 +4,9 @@ namespace EasyApiCore\Tests\Framework\Util\Forms;
 
 use EasyApiCore\Util\Forms\SerializedForm;
 use EasyApiCore\Util\Forms\SerializedFormField;
+use OpenApi\Attributes\Property;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedFormFieldTest extends TestCase
 {
@@ -12,9 +14,13 @@ class SerializedFormFieldTest extends TestCase
     {
         $field = new SerializedFormField();
 
-        // Note: Some getters return non-nullable types but properties can be null
-        // Skip null assertions for those
+        $this->assertNull($field->getName());
+        $this->assertNull($field->getLabel());
+        $this->assertNull($field->getPlaceholder());
+        $this->assertNull($field->getKey());
         $this->assertEquals('', $field->getType());
+        $this->assertNull($field->getFormat());
+        $this->assertFalse($field->isRequired());
         $this->assertEmpty($field->getConditions());
         $this->assertEmpty($field->getValidationGroups());
         $this->assertEmpty($field->getConditionedFields());
@@ -27,6 +33,112 @@ class SerializedFormFieldTest extends TestCase
         $this->assertEmpty($field->getAttr());
         $this->assertEquals('', $field->getDiscriminator());
         $this->assertEmpty($field->getDynamicChoices());
+    }
+
+    public function testPropertyTypes(): void
+    {
+        $expectedTypes = [
+            'name' => ['string', true],
+            'label' => ['string', true],
+            'placeholder' => ['string', true],
+            'key' => ['string', true],
+            'type' => ['string', false],
+            'format' => ['string', true],
+            'required' => ['bool', false],
+            'conditions' => ['array', false],
+            'validationGroups' => ['array', false],
+            'conditionedFields' => ['array', false],
+            'form' => [SerializedForm::class, true],
+            'parentForm' => [SerializedForm::class, true],
+            'values' => ['array', false],
+            'widget' => ['string', true],
+            'defaultValue' => ['mixed', true],
+            'group' => ['string', true],
+            'attr' => ['array', false],
+            'discriminator' => ['string', true],
+            'dynamicChoices' => ['array', false],
+        ];
+
+        foreach ($expectedTypes as $propertyName => [$typeName, $allowsNull]) {
+            $property = new \ReflectionProperty(SerializedFormField::class, $propertyName);
+            $type = $property->getType();
+
+            $this->assertInstanceOf(\ReflectionNamedType::class, $type, $propertyName);
+            $this->assertSame($typeName, $type->getName(), $propertyName);
+            $this->assertSame($allowsNull, $type->allowsNull(), $propertyName);
+        }
+    }
+
+    public function testDefaultValueGetterReturnType(): void
+    {
+        $method = new \ReflectionMethod(SerializedFormField::class, 'getDefaultValue');
+        $type = $method->getReturnType();
+
+        $this->assertInstanceOf(\ReflectionNamedType::class, $type);
+        $this->assertSame('mixed', $type->getName());
+        $this->assertTrue($type->allowsNull());
+    }
+
+    public function testNullableSettersAcceptNull(): void
+    {
+        $field = new SerializedFormField();
+        $field->setLabel(null);
+        $field->setFormat(null);
+        $field->setParentForm();
+        $field->setWidget(null);
+        $field->setDefaultValue(null);
+        $field->setGroup(null);
+        $field->setDiscriminator(null);
+
+        $this->assertNull($field->getLabel());
+        $this->assertNull($field->getFormat());
+        $this->assertNull($field->getParentForm());
+        $this->assertNull($field->getWidget());
+        $this->assertNull($field->getDefaultValue());
+        $this->assertNull($field->getGroup());
+        $this->assertNull($field->getDiscriminator());
+    }
+
+    public function testGroupsAttributes(): void
+    {
+        $expectedGroups = [
+            'name' => ['public'],
+            'label' => ['public'],
+            'placeholder' => ['public'],
+            'key' => ['public'],
+            'type' => ['public'],
+            'format' => ['public'],
+            'required' => ['public'],
+            'conditions' => ['public'],
+            'validationGroups' => ['private'],
+            'conditionedFields' => ['public'],
+            'form' => ['public'],
+            'parentForm' => ['private'],
+            'values' => ['public'],
+            'widget' => ['public'],
+            'defaultValue' => ['public'],
+            'group' => ['public'],
+            'attr' => ['public'],
+            'discriminator' => ['public'],
+            'dynamicChoices' => ['public'],
+        ];
+
+        foreach ($expectedGroups as $propertyName => $groups) {
+            $property = new \ReflectionProperty(SerializedFormField::class, $propertyName);
+            $attributes = $property->getAttributes(Groups::class);
+
+            $this->assertCount(1, $attributes, $propertyName);
+            $this->assertSame($groups, $attributes[0]->getArguments()[0], $propertyName);
+        }
+    }
+
+    public function testDefaultValueHasOpenApiPropertyAttribute(): void
+    {
+        $property = new \ReflectionProperty(SerializedFormField::class, 'defaultValue');
+        $attributes = $property->getAttributes(Property::class);
+
+        $this->assertCount(1, $attributes);
+        $this->assertSame('string', $attributes[0]->getArguments()['type']);
     }
 
     public function testSetAndGetName(): void

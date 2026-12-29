@@ -11,82 +11,68 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ApiProblem
 {
-    public const PREFIX = 'core.error.';
+    public const string PREFIX = 'core.error.';
 
     // region Error constants
 
-    public const UNEXPECTED_ERROR = 'something.went.wrong';
-    public const FORM_EXTRA_FIELDS_ERROR = 'form.extra_fields';
+    public const string UNEXPECTED_ERROR = 'something.went.wrong';
+    public const string FORM_EXTRA_FIELDS_ERROR = 'form.extra_fields';
 
-    public const INVALID_FORMAT = 'invalid.format.message';
-    public const ROUTE_NOT_FOUND = 'route.not_found';
-    public const ENTITY_NOT_FOUND = '%s.not_found';
-    public const FORBIDDEN = 'forbidden';
-    public const MAILING_ERROR = 'mailer.error';
+    public const string INVALID_FORMAT = 'invalid.format.message';
+    public const string ROUTE_NOT_FOUND = 'route.not_found';
+    public const string ENTITY_NOT_FOUND = '%s.not_found';
+    public const string FORBIDDEN = 'forbidden';
+    public const string MAILING_ERROR = 'mailer.error';
 
-    public const RESULT_ORDER_INCORRECT = 'order.incorrect_order';
-    public const RESULT_SORT_MALFORMED = 'sort.malformed';
+    public const string RESULT_ORDER_INCORRECT = 'order.incorrect_order';
+    public const string RESULT_SORT_MALFORMED = 'sort.malformed';
 
-    public const PAGINATION_INCORRECT_PAGE_VALUE = 'pagination.incorrect_page_value';
-    public const PAGINATION_INCORRECT_RESULT_PER_PAGE_VALUE = 'pagination.incorrect_results_per_page_value';
+    public const string PAGINATION_INCORRECT_PAGE_VALUE = 'pagination.incorrect_page_value';
+    public const string PAGINATION_INCORRECT_RESULT_PER_PAGE_VALUE = 'pagination.incorrect_results_per_page_value';
 
-    public const ENTITY_FIELD_REQUIRED = '%s.%s.required';
-    public const ENTITY_FIELD_INVALID = '%s.%s.invalid';
-    public const ENTITY_FIELD_TOO_LONG = '%s.%s.too_long';
+    public const string ENTITY_FIELD_REQUIRED = '%s.%s.required';
+    public const string ENTITY_FIELD_INVALID = '%s.%s.invalid';
+    public const string ENTITY_FIELD_TOO_LONG = '%s.%s.too_long';
 
-    public const UPLOAD_UNABLE_TO_WRITE_DIRECTORY = 'upload.unable.to.write.directory';
+    public const string UPLOAD_UNABLE_TO_WRITE_DIRECTORY = 'upload.unable.to.write.directory';
 
     // endregion
 
     // region JWT
 
-    public const AUTHENTICATION_FAILURE = 'bad_credentials';
-    public const RESTRICTED_ACCESS = 'restricted_access';
-    public const JWT_INVALID = 'invalid_token';
-    public const JWT_NOT_FOUND = 'missing_token';
-    public const JWT_EXPIRED = 'token_expired';
+    public const string AUTHENTICATION_FAILURE = 'bad_credentials';
+    public const string RESTRICTED_ACCESS = 'restricted_access';
+    public const string JWT_INVALID = 'invalid_token';
+    public const string JWT_NOT_FOUND = 'missing_token';
+    public const string JWT_EXPIRED = 'token_expired';
 
     // endregion
 
     // region Users
 
-    public const USER_USERNAME_ANONYMOUS_NOT_ALLOWED = 'user.username.anonymous_not_allowed';
-    public const USER_USERNAME_ALREADY_EXISTS = 'user.username.already_exists';
-    public const USER_EMAIL_ALREADY_EXISTS = 'user.email.already_exists';
-    public const USER_EMAIL_MALFORMED = 'user.email.malformed';
-    public const USER_PROFILE_INVALID_CIVILITY = 'user.profile.ref_civility.invalid';
-    public const USER_USERNAME_INVALID = 'user.username.invalid';
-    public const USER_RESPONSE_TYPE_INVALID = 'user.response_type.invalid';
-    public const USER_CLIENT_INVALID = 'user.client.invalid';
-    public const USER_ALLOWED_OR_REDIRECT_INVALID = 'user.allowed_or_redirect.invalid';
-    public const USER_EMAIL_INVALID = 'user.email.invalid';
-    public const USER_TOKEN_INVALID = 'user.token.invalid';
-    public const USER_PASSWORD_INVALID = 'user.password.invalid';
-    public const USER_PASSWORD_SAVE_FAILED = 'user.password.save.failed';
+    public const string USER_USERNAME_ANONYMOUS_NOT_ALLOWED = 'user.username.anonymous_not_allowed';
+    public const string USER_USERNAME_ALREADY_EXISTS = 'user.username.already_exists';
+    public const string USER_EMAIL_ALREADY_EXISTS = 'user.email.already_exists';
+    public const string USER_EMAIL_MALFORMED = 'user.email.malformed';
+    public const string USER_PROFILE_INVALID_CIVILITY = 'user.profile.ref_civility.invalid';
+    public const string USER_USERNAME_INVALID = 'user.username.invalid';
+    public const string USER_RESPONSE_TYPE_INVALID = 'user.response_type.invalid';
+    public const string USER_CLIENT_INVALID = 'user.client.invalid';
+    public const string USER_ALLOWED_OR_REDIRECT_INVALID = 'user.allowed_or_redirect.invalid';
+    public const string USER_EMAIL_INVALID = 'user.email.invalid';
+    public const string USER_TOKEN_INVALID = 'user.token.invalid';
+    public const string USER_PASSWORD_INVALID = 'user.password.invalid';
+    public const string USER_PASSWORD_SAVE_FAILED = 'user.password.save.failed';
 
     // endregion
 
-    /**
-     * @var int
-     */
-    private $statusCode;
+    private int $statusCode;
 
-    /**
-     * @var array
-     */
-    private $errors = [];
+    private array $errors = [];
 
-    /**
-     * @var array
-     */
-    private $extraData = [];
+    private array $extraData = [];
 
-    /**
-     * ApiProblem constructor.
-     *
-     * @param string|array $errors
-     */
-    public function __construct(int $statusCode, $errors, bool $prefix = true)
+    public function __construct(int $statusCode, array|string $errors, bool $prefix = true)
     {
         $this->statusCode = $statusCode;
         if (!\is_array($errors)) {
@@ -96,12 +82,7 @@ class ApiProblem
         $this->normalizeErrors($statusCode, $errors, $prefix);
     }
 
-    /**
-     * Array representation.
-     *
-     * @return array
-     */
-    public function toArray()
+    public function toArray(): array
     {
         return array_merge(
             $this->extraData,
@@ -114,45 +95,29 @@ class ApiProblem
     /**
      * Set some extra data.
      */
-    public function set($name, $value)
+    public function set($name, $value): void
     {
         $this->extraData[$name] = $value;
     }
 
-    /**
-     * @return int
-     */
-    public function getStatusCode()
+    public function getStatusCode(): int
     {
         return $this->statusCode;
     }
 
-    /**
-     * @return array
-     */
-    public function getErrors()
+    public function getErrors(): array
     {
         return $this->errors;
     }
 
-    /**
-     * Normalize error message.
-     *
-     * @return string
-     */
-    private function normalizeErrors(int $statusCode, array $errors, bool $prefix)
+    private function normalizeErrors(int $statusCode, array $errors, bool $prefix): void
     {
         foreach ($errors as $error) {
             $this->errors[] = $this->normalizeError($statusCode, $error, $prefix);
         }
     }
 
-    /**
-     * Normalize error message.
-     *
-     * @return string
-     */
-    private function normalizeError(int $statusCode, string $type, bool $prefix)
+    private function normalizeError(int $statusCode, string $type, bool $prefix): string
     {
         // 400
         if (Response::HTTP_BAD_REQUEST === $statusCode) {
@@ -196,10 +161,8 @@ class ApiProblem
     /**
      * Normalize class name for JSON
      * Ex : normalizeClassName("One\Two\ThreeFour") => "one.two.three_four".
-     *
-     * @return string
      */
-    public static function normalizeClassName(string $className)
+    public static function normalizeClassName(string $className): string
     {
         preg_match_all('#([A-Z\\\][A-Z0-9\\\]*(?=$|[A-Z\\\][a-z0-9\\\])|[A-Za-z\\\][a-z0-9\\\]+)#', $className, $matches);
         $ret = $matches[0];

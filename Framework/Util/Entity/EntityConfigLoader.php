@@ -24,11 +24,10 @@ use EasyApiCore\Util\String\Inflector;
 
 class EntityConfigLoader
 {
-    /** @var EntityConfiguration */
-    protected $config;
+    protected ?EntityConfiguration $config = null;
 
     /** @var string[] */
-    protected static $possibleNativeTypes = ['float', 'string', 'integer', 'int', 'bool', 'DateTime[<>-a-zA-Z]*'];
+    protected static array $possibleNativeTypes = ['float', 'string', 'integer', 'int', 'bool', 'DateTime[<>-a-zA-Z]*'];
 
     public static function createEntityConfigFromDatabase(EntityManager $em, string $entityName, string $tableName, ?string $schema = null, ?string $parentEntityName = null, ?string $inheritanceType = null, ?string $context = null): EntityConfiguration
     {
@@ -401,7 +400,7 @@ class EntityConfigLoader
         return false;
     }
 
-    public function getConfig(): EntityConfiguration
+    public function getConfig(): ?EntityConfiguration
     {
         return $this->config;
     }
