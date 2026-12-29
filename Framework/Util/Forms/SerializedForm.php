@@ -6,8 +6,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 class SerializedForm
 {
-    public const PARENT_TYPE_FORM = 'FORM';
-    public const PARENT_TYPE_COLLECTION = 'COLLECTION';
+    public const string PARENT_TYPE_FORM = 'FORM';
+    public const string PARENT_TYPE_COLLECTION = 'COLLECTION';
 
     #[Groups(['public'])]
     protected ?string $name = null;
